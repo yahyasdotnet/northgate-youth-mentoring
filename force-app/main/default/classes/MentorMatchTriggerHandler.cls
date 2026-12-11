@@ -4,6 +4,34 @@ public class MentorMatchTriggerHandler {
     private static final Set<String> ELIGIBLE_ENROLLMENT_STATUSES = new Set<String>{ 'Active', 'Waiting' };
     private static final Integer MAX_ACTIVE_MATCHES = 2;
 
+    // Test-only switch: lets tests create pre-existing data that the rules would now refuse.
+    @TestVisible private static Boolean skipValidation = false;
+
+    // Called by the trigger. On update, a match is only re-checked when it becomes Active
+    // or its mentor/youth changes, so editing existing data (e.g. a mentor already over
+    // the limit) is not blocked.
+    public static void validateActiveMatches(List<Mentor_Match__c> matches, Map<Id, Mentor_Match__c> oldMap) {
+        if (skipValidation) {
+            return;
+        }
+        List<Mentor_Match__c> toCheck = new List<Mentor_Match__c>();
+        for (Mentor_Match__c matchRecord : matches) {
+            if (matchRecord.Status__c != ACTIVE) {
+                continue;
+            }
+            Mentor_Match__c oldMatch = (oldMap == null) ? null : oldMap.get(matchRecord.Id);
+            if (oldMatch == null
+                || oldMatch.Status__c != ACTIVE
+                || oldMatch.Mentor__c != matchRecord.Mentor__c
+                || oldMatch.Youth__c != matchRecord.Youth__c) {
+                toCheck.add(matchRecord);
+            }
+        }
+        if (!toCheck.isEmpty()) {
+            validateActiveMatches(toCheck);
+        }
+    }
+
     public static void validateActiveMatches(List<Mentor_Match__c> matches) {
         Set<Id> mentorIds = new Set<Id>();
         Set<Id> youthIds = new Set<Id>();
@@ -47,6 +75,7 @@ public class MentorMatchTriggerHandler {
             FROM Contact
             WHERE Id IN :mentorIds
         ]);
+
         Map<Id, Integer> existingCountsByMentor = new Map<Id, Integer>();
         for (AggregateResult result : [
             SELECT Mentor__c mentorId, COUNT(Id) activeCount
@@ -58,6 +87,7 @@ public class MentorMatchTriggerHandler {
         }
 
         Set<String> existingPairs = new Set<String>();
+        Set<Id> enrolledYouthIds = new Set<Id>();
         if (!youthIds.isEmpty()) {
             for (Mentor_Match__c existingMatch : [
                 SELECT Mentor__c, Youth__c
@@ -67,10 +97,6 @@ public class MentorMatchTriggerHandler {
             ]) {
                 existingPairs.add(pairKey(existingMatch.Mentor__c, existingMatch.Youth__c));
             }
-        }
-
-        Set<Id> enrolledYouthIds = new Set<Id>();
-        if (!youthIds.isEmpty()) {
             for (Program_Enrollment__c enrollment : [
                 SELECT Youth__c
                 FROM Program_Enrollment__c
@@ -86,34 +112,39 @@ public class MentorMatchTriggerHandler {
             if (matchRecord.Status__c != ACTIVE) {
                 continue;
             }
-            List<String> errors = new List<String>();
+
+            // Rule 0: both people are required.
             if (matchRecord.Mentor__c == null || matchRecord.Youth__c == null) {
-                errors.add('An active match requires both a mentor and a youth.');
+                matchRecord.addError('An active match requires both a mentor and a youth.');
+                continue;
             }
+
+            // Rule 1 (checked first): no duplicate active mentor + youth match.
+            String key = pairKey(matchRecord.Mentor__c, matchRecord.Youth__c);
+            if (existingPairs.contains(key) || candidateCountsByPair.get(key) > 1) {
+                matchRecord.addError('This mentor already has an active match with this youth.');
+                continue;
+            }
+
+            // Rule 2: mentor background check must be Cleared.
             Contact mentor = mentorsById.get(matchRecord.Mentor__c);
             if (mentor == null || mentor.Background_Check_Status__c != 'Cleared') {
-                errors.add('The mentor must have a cleared background check for an active match.');
+                matchRecord.addError('The mentor must have a Cleared background check before an active match.');
             }
-            if (matchRecord.Mentor__c != null) {
-                Integer existingCount = existingCountsByMentor.containsKey(matchRecord.Mentor__c)
-                    ? existingCountsByMentor.get(matchRecord.Mentor__c)
-                    : 0;
-                Integer candidateCount = candidateCountsByMentor.get(matchRecord.Mentor__c);
-                if (existingCount + candidateCount - 1 >= MAX_ACTIVE_MATCHES) {
-                    errors.add('A mentor may have at most 2 active matches.');
-                }
+
+            // Rule 3: at most 2 active matches per mentor.
+            Integer existingCount = existingCountsByMentor.containsKey(matchRecord.Mentor__c)
+                ? existingCountsByMentor.get(matchRecord.Mentor__c)
+                : 0;
+            Integer candidateCount = candidateCountsByMentor.get(matchRecord.Mentor__c);
+            if (existingCount + candidateCount > MAX_ACTIVE_MATCHES) {
+                matchRecord.addError('This mentor already has ' + existingCount
+                    + ' active matches. A mentor may have at most ' + MAX_ACTIVE_MATCHES + '.');
             }
-            if (matchRecord.Mentor__c != null && matchRecord.Youth__c != null) {
-                String key = pairKey(matchRecord.Mentor__c, matchRecord.Youth__c);
-                if (existingPairs.contains(key) || candidateCountsByPair.get(key) > 1) {
-                    errors.add('This mentor already has an active match with this youth.');
-                }
-            }
-            if (matchRecord.Youth__c == null || !enrolledYouthIds.contains(matchRecord.Youth__c)) {
-                errors.add('The youth must have an Active or Waiting One-to-One Mentoring enrollment.');
-            }
-            if (!errors.isEmpty()) {
-                matchRecord.addError(String.join(errors, ' '));
+
+            // Rule 4: youth must be enrolled (Active or Waiting) in One-to-One Mentoring.
+            if (!enrolledYouthIds.contains(matchRecord.Youth__c)) {
+                matchRecord.addError('The youth must have an Active or Waiting One-to-One Mentoring enrollment.');
             }
         }
     }

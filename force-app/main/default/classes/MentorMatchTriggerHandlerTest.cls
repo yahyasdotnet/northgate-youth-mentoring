@@ -103,7 +103,7 @@ private class MentorMatchTriggerHandlerTest {
         Database.SaveResult result = Database.insert(makeMatch(mentor.Id, thirdYouth.Id), false);
         Test.stopTest();
 
-        assertError(result, 'at most 2 active matches');
+        assertError(result, 'A mentor may have at most 2');
     }
 
     @IsTest
@@ -115,7 +115,7 @@ private class MentorMatchTriggerHandlerTest {
         Database.SaveResult result = Database.insert(makeMatch(mentor.Id, youth.Id), false);
         Test.stopTest();
 
-        assertError(result, 'cleared background check');
+        assertError(result, 'Cleared background check');
     }
 
     @IsTest
@@ -188,6 +188,45 @@ private class MentorMatchTriggerHandlerTest {
             }
         }
         System.assertEquals(200, successes, 'All independent active matches should be accepted.');
+    }
+
+    @IsTest
+    static void duplicatePairReportsOnlyDuplicateMessageEvenWhenMentorAtLimit() {
+        Contact mentor = contactByLastName('Mentor', 'Cleared');
+        Contact activeYouth = contactByLastName('Youth', 'Active');
+        insert makeMatch(mentor.Id, createEnrolledYouth('Second').Id);
+
+        Test.startTest();
+        Database.SaveResult result = Database.insert(makeMatch(mentor.Id, activeYouth.Id), false);
+        Test.stopTest();
+
+        System.assertEquals(false, result.isSuccess());
+        System.assertEquals(1, result.getErrors().size(), 'Only one error should be reported.');
+        String msg = result.getErrors()[0].getMessage();
+        System.assert(msg.contains('already has an active match with this youth'), msg);
+        System.assert(!msg.contains('at most'), 'Limit message must not appear: ' + msg);
+    }
+
+    @IsTest
+    static void editingExistingMatchOfOverLimitMentorIsAllowed() {
+        Contact mentor = contactByLastName('Mentor', 'Cleared'); // already has 1 Active match from setup
+        MentorMatchTriggerHandler.skipValidation = true;
+        insert new List<Mentor_Match__c>{
+            makeMatch(mentor.Id, createEnrolledYouth('Second').Id),
+            makeMatch(mentor.Id, createEnrolledYouth('Third').Id)
+        };
+        MentorMatchTriggerHandler.skipValidation = false;
+        System.assertEquals(3, [SELECT COUNT() FROM Mentor_Match__c WHERE Mentor__c = :mentor.Id AND Status__c = 'Active']);
+
+        Mentor_Match__c existing = [SELECT Id, Start_Date__c FROM Mentor_Match__c WHERE Mentor__c = :mentor.Id LIMIT 1];
+        existing.Start_Date__c = Date.today().addDays(-7);
+
+        Test.startTest();
+        Database.SaveResult result = Database.update(existing, false);
+        Test.stopTest();
+
+        System.assert(result.isSuccess(), 'Editing an unchanged-mentor match should not re-run validation.');
+        System.assertEquals(Date.today().addDays(-7), [SELECT Start_Date__c FROM Mentor_Match__c WHERE Id = :existing.Id].Start_Date__c);
     }
 
     private static Contact contactByLastName(String role, String firstName) {
