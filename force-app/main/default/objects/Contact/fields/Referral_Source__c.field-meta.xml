@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+  <fullName>Referral_Source__c</fullName>
+  <label>Referral Source</label>
+  <type>Text</type><length>100</length>
+</CustomField>

@@ -1,0 +1,20 @@
+flowchart TD
+    A[Family first contacts nonprofit<br/>phone, email, or walk-in] --> B[Paper consent form<br/>OUTSIDE Salesforce / manual]
+    B --> C[Staff transcribes intake into Salesforce<br/>MANUAL entry]
+    C --> D[Youth, household, guardian, and program records]
+    D --> E[Staff checks background provider website<br/>OUTSIDE Salesforce]
+    E --> F[Staff types check status and cleared date into Salesforce<br/>MANUAL entry]
+    F --> G[Staff creates mentor match]
+    G --> H[Mentor logs each meeting in the old Google Form<br/>OUTSIDE Salesforce / manual]
+    H --> I[Google Form is being replaced; SOW provides no Salesforce meeting-entry path<br/>GAP: meetings can stop being recorded]
+    D --> J[Study Hall paper sign-in<br/>OUTSIDE Salesforce]
+    J --> K[Unresolved: who enters attendance into Salesforce?<br/>MANUAL entry]
+    L[Study Hall walk-in] --> M[Headcount only; not loaded as a person<br/>OUTSIDE Salesforce]
+    N[Mailchimp] -. untouched; no integration .-> D
+    I --> O[Salesforce meetings, matches, enrollments, and attendance]
+    K --> O
+    M --> P[Manual headcount, not person-level Salesforce data]
+    O --> Q[Youth served count<br/>definition unconfirmed with funder]
+    P --> Q
+    Q --> R[Staff prepares and submits funder report<br/>MANUAL / leaves Salesforce<br/>Due February 15]
+    Q -. pending funder decision .-> S{Count mentored youth,<br/>Study Hall youth, or both<br/>without double counting?}

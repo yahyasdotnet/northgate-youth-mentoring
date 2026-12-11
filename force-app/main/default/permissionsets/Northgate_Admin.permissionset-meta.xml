@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+  <label>Northgate Admin</label>
+  <hasActivationRequired>false</hasActivationRequired>
+  <objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>true</modifyAllRecords><object>Program__c</object><viewAllRecords>true</viewAllRecords></objectPermissions>
+  <objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>true</modifyAllRecords><object>Program_Enrollment__c</object><viewAllRecords>true</viewAllRecords></objectPermissions>
+  <objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>true</modifyAllRecords><object>Mentor_Match__c</object><viewAllRecords>true</viewAllRecords></objectPermissions>
+  <objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>true</modifyAllRecords><object>Mentoring_Meeting__c</object><viewAllRecords>true</viewAllRecords></objectPermissions>
+  <objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>true</modifyAllRecords><object>Study_Hall_Attendance__c</object><viewAllRecords>true</viewAllRecords></objectPermissions>
+  <fieldPermissions><editable>true</editable><field>Program__c.Term_Start__c</field><readable>true</readable></fieldPermissions>
+  <fieldPermissions><editable>true</editable><field>Contact.Role__c</field><readable>true</readable></fieldPermissions>
+  <fieldPermissions><editable>true</editable><field>Contact.Background_Check_Status__c</field><readable>true</readable></fieldPermissions>
+  <fieldPermissions><editable>true</editable><field>Contact.Cleared_On__c</field><readable>true</readable></fieldPermissions>
+  <fieldPermissions><editable>true</editable><field>Program_Enrollment__c.Youth__c</field><readable>true</readable></fieldPermissions>
+  <fieldPermissions><editable>true</editable><field>Program_Enrollment__c.Program__c</field><readable>true</readable></fieldPermissions>
+  <fieldPermissions><editable>true</editable><field>Program_Enrollment__c.Status__c</field><readable>true</readable></fieldPermissions>
+  <fieldPermissions><editable>true</editable><field>Program_Enrollment__c.Enrollment_Date__c</field><readable>true</readable></fieldPermissions>
+  <fieldPermissions><editable>true</editable><field>Mentor_Match__c.Mentor__c</field><readable>true</readable></fieldPermissions>
+  <fieldPermissions><editable>true</editable><field>Mentor_Match__c.Youth__c</field><readable>true</readable></fieldPermissions>
+  <fieldPermissions><editable>true</editable><field>Mentor_Match__c.Status__c</field><readable>true</readable></fieldPermissions>
+  <fieldPermissions><editable>true</editable><field>Mentor_Match__c.Start_Date__c</field><readable>true</readable></fieldPermissions>
+  <fieldPermissions><editable>true</editable><field>Mentor_Match__c.End_Date__c</field><readable>true</readable></fieldPermissions>
+  <fieldPermissions><editable>true</editable><field>Mentoring_Meeting__c.Match__c</field><readable>true</readable></fieldPermissions>
+  <fieldPermissions><editable>true</editable><field>Mentoring_Meeting__c.Meeting_Date__c</field><readable>true</readable></fieldPermissions>
+  <fieldPermissions><editable>true</editable><field>Mentoring_Meeting__c.Duration_Minutes__c</field><readable>true</readable></fieldPermissions>
+  <fieldPermissions><editable>true</editable><field>Study_Hall_Attendance__c.Youth__c</field><readable>true</readable></fieldPermissions>
+  <fieldPermissions><editable>true</editable><field>Study_Hall_Attendance__c.Attendance_Date__c</field><readable>true</readable></fieldPermissions>
+  <fieldPermissions><editable>true</editable><field>Contact.Referral_Source__c</field><readable>true</readable></fieldPermissions>
+  <classAccesses><apexClass>YouthSummaryController</apexClass><enabled>true</enabled></classAccesses>
+  <classAccesses><apexClass>YouthSummaryController</apexClass><enabled>true</enabled></classAccesses>
+</PermissionSet>

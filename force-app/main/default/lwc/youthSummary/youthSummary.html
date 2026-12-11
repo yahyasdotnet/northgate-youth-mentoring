@@ -1,0 +1,91 @@
+<template>
+    <lightning-card title="Youth Summary" icon-name="standard:contact">
+        <div class="slds-var-p-horizontal_medium">
+            <template lwc:if={error}>
+                <p class="slds-text-color_error">{error}</p>
+            </template>
+            <template lwc:elseif={summary}>
+                <template lwc:if={summary.isYouth}>
+                    <div class="slds-var-m-bottom_medium">
+                        <h3 class="slds-text-heading_small">Household</h3>
+                        <p>{summary.household}</p>
+                        <template lwc:if={summary.hasGuardians}>
+                            <ul>
+                                <template for:each={summary.guardians} for:item="g">
+                                    <li key={g.key}>{g.name} <span class="slds-text-color_weak">{g.phone}</span></li>
+                                </template>
+                            </ul>
+                        </template>
+                        <template lwc:else>
+                            <p class="slds-text-color_weak">No guardian on file</p>
+                        </template>
+                    </div>
+
+                    <div class="slds-var-m-bottom_medium">
+                        <h3 class="slds-text-heading_small">Programs</h3>
+                        <template lwc:if={summary.hasEnrollments}>
+                            <ul>
+                                <template for:each={summary.enrollments} for:item="e">
+                                    <li key={e.key}>{e.program} <span class={e.badge}>{e.status}</span> <span class="slds-text-color_weak">since {e.since}</span></li>
+                                </template>
+                            </ul>
+                        </template>
+                        <template lwc:else>
+                            <p class="slds-text-color_weak">No enrollments</p>
+                        </template>
+                    </div>
+
+                    <div class="slds-var-m-bottom_medium">
+                        <h3 class="slds-text-heading_small">Mentoring</h3>
+                        <template lwc:if={summary.hasMentor}>
+                            <p>Mentor: <strong>{summary.mentorName}</strong></p>
+                            <p>Last meeting: {summary.lastMeetingText}</p>
+                            <template lwc:if={summary.overdue}>
+                                <span class="slds-badge slds-theme_warning">{summary.overdueText}</span>
+                            </template>
+                            <template lwc:if={summary.hasMeetings}>
+                                <ul class="slds-var-m-top_x-small">
+                                    <template for:each={summary.meetings} for:item="m">
+                                        <li key={m.key}>{m.date} <span class="slds-text-color_weak">{m.detail}</span></li>
+                                    </template>
+                                </ul>
+                            </template>
+                        </template>
+                        <template lwc:elseif={summary.waiting}>
+                            <span class="slds-badge slds-theme_warning">Waiting for a mentor</span>
+                            <p>{summary.waitingText}</p>
+                        </template>
+                        <template lwc:else>
+                            <p class="slds-text-color_weak">No current mentor</p>
+                        </template>
+                    </div>
+
+                    <template lwc:if={summary.showAttendance}>
+                        <div class="slds-var-m-bottom_medium">
+                            <h3 class="slds-text-heading_small">Saturday Study Hall</h3>
+                            <template lwc:if={summary.registered}>
+                                <p>Registered</p>
+                            </template>
+                            <template lwc:else>
+                                <p class="slds-text-color_weak">Drop-in, not registered</p>
+                            </template>
+                            <p>{summary.visitsText}</p>
+                            <template lwc:if={summary.cameLastSaturday}>
+                                <span class="slds-badge slds-theme_success">Came last Saturday ({summary.lastSaturdayText})</span>
+                            </template>
+                            <template lwc:else>
+                                <span class="slds-badge">Not seen last Saturday ({summary.lastSaturdayText})</span>
+                            </template>
+                        </div>
+                    </template>
+                </template>
+                <template lwc:else>
+                    <p class="slds-text-color_weak">This summary is for youth records.</p>
+                </template>
+            </template>
+            <template lwc:else>
+                <p class="slds-text-color_weak">Loading...</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>
