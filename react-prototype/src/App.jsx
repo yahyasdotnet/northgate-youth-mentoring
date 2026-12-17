@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import data from './mockData.json';
+import data from './data.js';
 import { buildSummary, personLabel } from './summary.js';
 import YouthSummary from './YouthSummary.jsx';
 import MatchDemo from './MatchDemo.jsx';

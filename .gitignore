@@ -51,3 +51,4 @@ $RECYCLE.BIN/
 /docs-private/
 /scripts/load.apex
 *.csv
+/data/
